@@ -46,7 +46,7 @@ All 15 exported Lean theorems are stated purely in terms of upstream Mathlib pri
 | **Kernel Replay** | `leanchecker --verbose` replays all 9 proof modules (`DigitSumPowers.*` + `Solution`) from `.olean` imports |
 | **Permitted Axioms** | Every exported theorem uses **only** `{propext, Classical.choice, Quot.sound}` (`#print axioms`) |
 | **Forbidden Tokens** | **0** occurrences of `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `unsafe`, `skipKernelTC` (and `decide +native`) across `Solution.lean` and all `DigitSumPowers/*.lean` files |
-| **Upstream Drafts** | Both `ecosystem/formal_conjectures_drafts/*.lean` files typecheck cleanly against `google-deepmind/formal-conjectures` (`9097e2f90e66d2f6244209cb1c07f7120d17ec53`) |
+| **Upstream Drafts** | Both `ecosystem/formal_conjectures_drafts/*.lean` files typecheck cleanly against `google-deepmind/formal-conjectures` (`5bd8bfb9def462c19a87d2d275af3db3341dc727`) |
 
 > **Note on Comparator / Palomar toolchains:** This repository pins `leanprover/lean4:v4.33.1` (matching `anthropics/formal-math` packages such as `eth/` and `3sum-apsp/`), verified via `leanchecker` and `lean/comparator.json` (`"enable_nanoda": true`). Direct web upload to `submit.palomar-registry.org` currently targets `v4.35.0-rc2+` with built-in `lake comparator`; standalone [`leanprover/comparator`](https://github.com/leanprover/comparator) can be run directly against `lean/comparator.json` on `v4.33.1`.
 
@@ -81,8 +81,8 @@ From the parent `uv` workspace on Windows (with PowerShell 7, WSL2 `Ubuntu-22.04
 
 ## Ecosystem Contributions (`ecosystem/`)
 
-- **OEIS ([`ecosystem/oeis_N10_submission.txt`](ecosystem/oeis_N10_submission.txt))**: Cross-checks our certified $1 \le k \le 500$ decimal enumeration against existing entries [A399791](https://oeis.org/A399791) ( $N_{10}(k)$ ) and [A353159](https://oeis.org/A353159) (exponents $k$ with $N_{10}(k) > 0$), prepares a 500-term `b-file` extension for `A399791`, and provides two ready-to-submit new sequences: (1) the sum of all roots $n$ of $s_{10}(n^k) = n + k$, and (2) mod-9 admissible exponents $k$ with $N_{10}(k) = 0$ (`60, 128, 138, 164, 198, 216, ...`, the diagonal analogue of [A133509](https://oeis.org/A133509)).
-- **Google DeepMind Formal Conjectures ([`ecosystem/formal_conjectures_drafts/`](ecosystem/formal_conjectures_drafts/))**: Typechecked PR-ready files targeting `FormalConjectures/Arxiv/2203.05451.lean` (Aloui et al.'s open Conjecture 1 on binary weights $k \in \lbrace 14, 15 \rbrace$) and `FormalConjectures/OEIS/133509.lean` (API equivalence theorems and M. F. Hasler's proposed upper bound for $m \mapsto s_{10}(m^k)$ fixed points).
+- **OEIS ([`ecosystem/oeis_N10_submission.txt`](ecosystem/oeis_N10_submission.txt), [`ecosystem/b399791.txt`](ecosystem/b399791.txt))**: Cross-checks our certified $1 \le k \le 500$ decimal enumeration against existing entries [A399791](https://oeis.org/A399791) ( $N_{10}(k)$ ) and [A353159](https://oeis.org/A353159) (exponents $k$ with $N_{10}(k) > 0$), provides the 500-term `b-file` [`b399791.txt`](ecosystem/b399791.txt) extending `A399791` from $k = 100$ to $k = 500$, and prepares two ready-to-submit new sequences: (1) the sum of all roots $n$ of $s_{10}(n^k) = n + k$, and (2) mod-9 admissible exponents $k$ with $N_{10}(k) = 0$ (`60, 128, 138, 164, 198, 216, ...`, the diagonal analogue of [A133509](https://oeis.org/A133509)).
+- **Google DeepMind Formal Conjectures ([`ecosystem/formal_conjectures_drafts/`](ecosystem/formal_conjectures_drafts/))**: Typechecked PR-ready files targeting `FormalConjectures/Arxiv/2203.05451/BinaryDigitsSquare.lean` (Aloui et al.'s open Conjecture 1 on binary weights $k \in \lbrace 14, 15 \rbrace$) and `FormalConjectures/OEIS/133509.lean` (API equivalence theorems, open infinitude question, and M. F. Hasler's proposed upper bound for $m \mapsto s_{10}(m^k)$ fixed points).
 
 ---
 

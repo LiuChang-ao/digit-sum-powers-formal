@@ -1,121 +1,127 @@
-OEIS contribution drafts • decimal digit sums of powers
+OEIS Contribution Package — Decimal Digit Sums of Powers (s_10(m^k) = m + k)
+=============================================================================
 
-The count N(k) already has identifier A399791 and its positive support has
-identifier A353159. The following two proposals use different information
-from the certified roots. Field text below is ready for the OEIS web forms.
-The programs use exact integers. Each program is independent.
+Note: OEIS submissions require an authenticated contributor session on https://oeis.org
+(no public unauthenticated CLI/API exists). After pasting/uploading any item below, save
+the draft and click "These changes are ready for review by an OEIS editor".
 
-Proposal 1
+
+=============================================================================
+1. B-File Extension for Existing Sequence A399791 (n = 1..500)
+=============================================================================
+
+Target entry: https://oeis.org/A399791
+Ready-to-upload file: ecosystem/b399791.txt (500 terms, LF line endings, trailing newline)
+
+Steps on oeis.org:
+1. Log in at https://oeis.org and open https://oeis.org/A399791 -> click "Edit".
+2. Use the file-upload widget to upload `ecosystem/b399791.txt` (filename `b399791.txt`).
+3. Add the following line under LINKS:
+   Chang'ao Liu, <a href="/A399791/b399791.txt">Table of n, a(n) for n = 1..500</a>
+   Chang'ao Liu, <a href="https://github.com/LiuChang-ao/digit-sum-powers-formal">Digit Sums of Powers: Separated Squares, Ternary Weight Thresholds, and Shifted Dudeney Equations</a>, GitHub repository (2026).
+
+
+=============================================================================
+2. New Sequence Proposal 1 (Web Form: https://oeis.org/Submit.html)
+=============================================================================
 
 NAME
-Sum of all positive integers m for which the sum of the decimal digits of
-m^n equals m+n.
+Sum of all positive integers m for which the sum of the decimal digits of m^n equals m + n.
 
 DATA
-0,46,63,0,0,39,0,0,125,0,0,403,0,0,266,0,0,307,0,579,803,0,0,1146,0,0,1520,0,0,322,0,0,1842,0,0,396,0,2412,1731,0,0,1545,0,0,3924,0,0,502,0,0,2544
+0, 46, 63, 0, 0, 39, 0, 0, 125, 0, 0, 403, 0, 0, 266, 0, 0, 307, 0, 579, 803, 0, 0, 1146, 0, 0, 1520, 0, 0, 322, 0, 0, 1842, 0, 0, 396, 0, 2412, 1731, 0, 0, 1545, 0, 0, 3924, 0, 0, 502, 0, 0, 2544
 
 OFFSET
 1,2
 
 COMMENTS
-The empty sum is zero. The indices of the positive terms are A353159.
-A399791 counts the summands. If m has d digits then m+n <= 9*n*d.
-Hence 10^(d-1) <= n*(9*d-1). The quotient 10^(d-1)/(9*d-1)
-increases for d >= 1. This bounds the complete search for each n.
+The empty sum is 0. Indices n with a(n) > 0 are given by A353159, and the number of summands is A399791(n).
+If m has d decimal digits, then m + n <= 9*n*d, so 10^(d-1) <= n*(9*d - 1). Because 10^(d-1)/(9*d - 1) is strictly increasing for d >= 1, the first failed inequality certifies a finite search bound m <= n*(9*(d-1) - 1) for each n.
+For n >= 2, m^n - m == n (mod 9) restricts positive terms to n divisible by 3 or n == 2 (mod 18).
+
+LINKS
+Chang'ao Liu, <a href="https://github.com/LiuChang-ao/digit-sum-powers-formal">Digit Sums of Powers: Separated Squares, Ternary Weight Thresholds, and Shifted Dudeney Equations</a>, GitHub repository (2026).
 
 EXAMPLE
-For n=2 the summands are 2, 5, 8, 14 and 17, giving a(2)=46.
-For n=3 they are 5, 6, 7, 14, 15 and 16, giving a(3)=63.
+For n = 2, the positive integers m with A007953(m^2) = m + 2 are 2, 5, 8, 14, 17, so a(2) = 2 + 5 + 8 + 14 + 17 = 46.
+For n = 3, the solutions are 5, 6, 7, 14, 15, 16, so a(3) = 5 + 6 + 7 + 14 + 15 + 16 = 63.
 
-PYTHON
-def a(n):
+PROG
+(Python)
+def A_sum_roots(n):
     from sys import set_int_max_str_digits
     set_int_max_str_digits(0)
     d = 1
-    while 10**(d-1) <= n*(9*d-1):
+    while 10**(d - 1) <= n * (9 * d - 1):
         d += 1
-    limit = n*(9*(d-1)-1)
+    limit = n * (9 * (d - 1) - 1)
     total = 0
     for r in range(9):
-        if (pow(r,n,9)-r-n)%9:
+        if (pow(r, n, 9) - r - n) % 9:
             continue
-        for m in range(r or 9, limit+1, 9):
-            if sum(map(int,str(m**n))) == m+n:
+        for m in range(r or 9, limit + 1, 9):
+            if sum(map(int, str(m**n))) == m + n:
                 total += m
     return total
 
 CROSSREFS
-Cf. A399791, A353159. The unshifted count is A046471 with m>1.
-KEYWORDS
+Cf. A007953, A353159, A399791, A046471.
+
+KEYWORD
 nonn,base
 
+AUTHOR
+_Chang'ao Liu_, Nov 26 2026
 
-Proposal 2
+
+=============================================================================
+3. New Sequence Proposal 2 (Web Form: https://oeis.org/Submit.html)
+=============================================================================
 
 NAME
-Positive integers k for which x^k = x+k (mod 9) is solvable but no
-positive integer m has sum of decimal digits of m^k equal to m+k.
+Positive integers k for which x^k == x + k (mod 9) is solvable, yet no positive integer m satisfies A007953(m^k) = m + k.
 
 DATA
-60,128,138,164,198,216,330,351,378,438
+60, 128, 138, 164, 198, 216, 330, 351, 378, 438
 
 OFFSET
 1,1
 
 COMMENTS
-These are the failures of the mod-9 existence test for A353159. The
-modular condition is equivalent to k divisible by 3 or k = 2 (mod 18).
-Of the 194 admissible exponents through 500, the other 184 belong to
-A353159. All ten terms through 500 are listed. Infinitude is open.
+These are the exponents k >= 1 where the necessary mod-9 congruence test for A353159 holds (equivalently, 3 | k or k == 2 (mod 18) for k >= 2), but A399791(k) = 0.
+Shifted diagonal analogue of A133509 (exponents k >= 1 with A046471(k) = 0).
+Among the 194 mod-9 admissible exponents k <= 500, 184 belong to A353159 and the 10 terms above have no solutions. Whether this sequence is infinite is open.
+
+LINKS
+Chang'ao Liu, <a href="https://github.com/LiuChang-ao/digit-sum-powers-formal">Digit Sums of Powers: Separated Squares, Ternary Weight Thresholds, and Shifted Dudeney Equations</a>, GitHub repository (2026).
 
 EXAMPLE
-60 passes the modular test, since x=3 satisfies 3^60 = 3+60 (mod 9).
-The digit-length bound m <= 60*(9*d-1) gives m <= 2100. Checking all
-positive candidates through that bound gives no solution. Thus 60 occurs.
+k = 60 passes the mod-9 test since 3^60 == 0 == 3 + 60 (mod 9). Any d-digit solution m must satisfy 10^(d-1) <= 60*(9*d - 1), which forces d <= 4 and m <= 2100. Exhaustive check of all candidates up to 2100 finds minimum gap |A007953(m^60) - (m + 60)| = 9 > 0, so 60 is a term.
 
-PYTHON
-def terms(limit):
+PROG
+(Python)
+def A_admissible_zeros(limit):
     from sys import set_int_max_str_digits
     set_int_max_str_digits(0)
-    for k in range(1,limit+1):
-        residues = [r for r in range(9) if (pow(r,k,9)-r-k)%9 == 0]
+    out = []
+    for k in range(1, limit + 1):
+        residues = [r for r in range(9) if (pow(r, k, 9) - r - k) % 9 == 0]
         if not residues:
             continue
         d = 1
-        while 10**(d-1) <= k*(9*d-1):
+        while 10**(d - 1) <= k * (9 * d - 1):
             d += 1
-        end = k*(9*(d-1)-1)
-        if not any(sum(map(int,str(m**k))) == m+k
-                   for r in residues for m in range(r or 9,end+1,9)):
-            yield k
+        end = k * (9 * (d - 1) - 1)
+        if not any(sum(map(int, str(m**k))) == m + k
+                   for r in residues for m in range(r or 9, end + 1, 9)):
+            out.append(k)
+    return out
 
 CROSSREFS
-Cf. A353159, A399791.
-KEYWORDS
+Cf. A007953, A133509, A046471, A353159, A399791.
+
+KEYWORD
 nonn,base,more
 
-
-Reproduction and prior-entry check
-
-Run scripts/count_solutions.py with --max-k 500. The shipped table
-outputs/counts_1_500.json contains the sorted roots and exact bound for
-each exponent. For proposal 1 use sum(row["roots"]). For proposal 2 take
-row["k"] whenever row["allowed_residues_mod_9"] is nonempty and row["N"] is zero.
-
-The 101 published entry terms of A399791 and the 60 displayed entry
-terms of A353159 agree with our enumeration. The first ten terms of
-each proposed sequence were also searched as adjacent terms throughout
-the OEIS stripped data snapshot consulted on 2026-11-26. Neither prefix
-matched an entry in that file.
-
-Existing A399791 can additionally receive a b-file through index 500.
-Each line is row["k"], a space, and row["N"]. A353159 already advertises
-a 366-term b-file. The proposed sequences and these checks are local drafts.
-
-Sources
-Chang'ao Liu (in collaboration with Gemini 4 Carbon and GPT 6.2 Astra),
-https://github.com/LiuChang-ao/digit-sum-powers-formal
-https://oeis.org/A399791
-https://oeis.org/A353159
-https://oeis.org/A046471
-https://oeis.org/stripped.gz
+AUTHOR
+_Chang'ao Liu_, Nov 26 2026

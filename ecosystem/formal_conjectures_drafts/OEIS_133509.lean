@@ -20,25 +20,31 @@ public import FormalConjecturesUtil
 /-!
 # Exponents with a unique positive decimal digit-sum fixed point
 
-A133509 lists exponents for which 1 is the only positive fixed point of
-the digit sum of a power. Its formula links the positive exponents in the
-sequence to the zero entries of A046471, which counts fixed points above 1.
-A046000 records the largest fixed point. Hasler's comment of June 12, 2026,
-proposes an upper bound for that quantity.
+Let $s_{10}(n)$ denote the sum of the base-$10$ digits of $n$. Sequence `A133509` lists nonnegative
+exponents $k$ for which $m = 1$ is the only positive integer satisfying $s_{10}(m^k) = m$
+(beginning $0, 105, 164, 186, \dots$). For $k \ge 1$, membership in `A133509` is equivalent to the
+vanishing of `A046471(k)`, which counts fixed points $m > 1$; whether `A133509` is infinite remains
+open. Companion sequence `A046000(k)` records the largest positive fixed point of $m \mapsto
+s_{10}(m^k)$, for which M. F. Hasler (June 12, 2026) conjectured the upper bound
+$m < (5 + 2.7 \log(k + 1))(k + 1)$.
 
-*References:* [A133509](https://oeis.org/A133509), [A046471](https://oeis.org/A046471),
-[A046000](https://oeis.org/A046000).
+*References:*
+- [A133509](https://oeis.org/A133509)
+- [A046471](https://oeis.org/A046471)
+- [A046000](https://oeis.org/A046000)
 -/
 
 @[expose] public section
 
 namespace OeisA133509
 
-/-- The membership predicate for the sequence, including exponent zero. -/
+/-- The set of nonnegative exponents $k$ in `A133509`, for which $m = 1$ is the unique positive
+solution to $s_{10}(m^k) = m$. -/
 def exponents : Set ℕ :=
   {k | ∀ m : ℕ, 0 < m → (Nat.digits 10 (m ^ k)).sum = m → m = 1}
 
-/-- The set counted by A046471 at positive exponents. -/
+/-- The set of nontrivial fixed points $m > 1$ satisfying $s_{10}(m^k) = m$, counted at $k \ge 1$
+by `A046471`. -/
 def nontrivialRoots (k : ℕ) : Set ℕ :=
   {m | 1 < m ∧ (Nat.digits 10 (m ^ k)).sum = m}
 
@@ -68,7 +74,7 @@ theorem one_notMem : 1 ∉ exponents := by
   have := h 2 (by decide) (by decide)
   omega
 
-/-- A133509 also lists the exponents at which A046000 equals one. -/
+/-- `A133509` equivalently lists the exponents $k$ at which `A046000(k)` equals $1$. -/
 @[category API, AMS 11]
 theorem mem_iff_one_greatest (k : ℕ) :
     k ∈ exponents ↔ IsGreatest {m : ℕ | 0 < m ∧ (Nat.digits 10 (m ^ k)).sum = m} 1 := by
@@ -81,8 +87,14 @@ theorem mem_iff_one_greatest (k : ℕ) :
     have := h.2 (show m ∈ {x : ℕ | 0 < x ∧ (Nat.digits 10 (x ^ k)).sum = x} from ⟨hm, he⟩)
     omega
 
-/-- Hasler's proposed upper bound in the A046000 comments, expressed for every fixed
-point so that it also bounds the greatest one. Here log is the natural logarithm. -/
+/-- Are there infinitely many exponents $k$ for which $m = 1$ is the only positive solution to
+$s_{10}(m^k) = m$? -/
+@[category research open, question, AMS 11]
+theorem infinite_exponents : exponents.Infinite := by
+  sorry
+
+/-- Hasler's proposed upper bound in the `A046000` comments, stated for every positive fixed point
+$s_{10}(m^k) = m$ (where $\log$ denotes the natural logarithm). -/
 @[category research open, AMS 11]
 theorem hasler_upper_bound (k m : ℕ) (hm : 0 < m) (h : (Nat.digits 10 (m ^ k)).sum = m) :
     (m : ℝ) < (5 + (27 / 10 : ℝ) * Real.log ((k : ℝ) + 1)) * ((k : ℝ) + 1) := by
