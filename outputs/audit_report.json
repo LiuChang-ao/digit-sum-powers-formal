@@ -1,0 +1,145 @@
+{
+  "timestamp_utc": "2026-11-26T13:42:38.080913+00:00",
+  "environment": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "passed": true,
+  "proof_source_sha256": {
+    "lean/Solution.lean": "eada443ce7ad51648172560f2d53df548fcf8dbba297c106811f86e01784f967",
+    "lean/DigitSumPowers/Basic.lean": "735b4cb8e61cf9953ca228b1fef0b6896d95d9527b83db6b2dbf01d2066bbdf8",
+    "lean/DigitSumPowers/Blocks.lean": "8b1afa7b1a452b7479df38dc77027512a83c4904baf6fc797dce4d37f239259c",
+    "lean/DigitSumPowers/Checksum.lean": "c73134f05f3b6406b861924c9594f5cf6862e45a4a4d36affacb06e0052524e2",
+    "lean/DigitSumPowers/Families.lean": "250a0619bec361f6c132d920562aeff27048e19950718c58f20a11ed45925746",
+    "lean/DigitSumPowers/Shift.lean": "fb6690f3f81a841b2c58d210e3f743f9f68c7fa62a3efd0f74df716d819c8521",
+    "lean/DigitSumPowers/Small.lean": "69e0eb0d0a5102214e6b3557b8f83705c6b603f438d42bd633b15661cc9ee967",
+    "lean/DigitSumPowers/TernarySeeds.lean": "3f06881419c26b70bd53dab51cb8ff76fc841dfa5f7d53e2411b4235c6c9a18e",
+    "lean/DigitSumPowers/Uniform.lean": "aa83971831cb443deb9e7aef6dbae3c0b95445fd029f549c9f42dfc53367bfd4"
+  },
+  "challenge_sha256": "607242d443ab43dfcd096fc409929d2512c3835d7113af1169e12a89056f2536",
+  "forbidden_words": {
+    "sorry": 0,
+    "sorryAx": 0,
+    "admit": 0,
+    "axiom": 0,
+    "native_decide": 0,
+    "unsafe": 0,
+    "skipKernelTC": 0
+  },
+  "ternary_seed_count": 167,
+  "toolchain": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "project_build": {
+    "seconds": 42.39,
+    "limit_seconds": 60,
+    "fresh_project": true,
+    "cached_dependencies": true
+  },
+  "kernel_replayed_modules": [
+    "DigitSumPowers.Basic",
+    "DigitSumPowers.Blocks",
+    "DigitSumPowers.Checksum",
+    "DigitSumPowers.Families",
+    "DigitSumPowers.Shift",
+    "DigitSumPowers.Small",
+    "DigitSumPowers.TernarySeeds",
+    "DigitSumPowers.Uniform",
+    "Solution"
+  ],
+  "consumer_examples_checked": 15,
+  "axioms_by_theorem": {
+    "hls_splice": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hls_uniform_family": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hls_uniform_infinite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ternary_infinite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ternary_weight_one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ternary_weight_two": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ternary_weight_three": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "dudeney_families": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "block_classification": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "block_values": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mod_three_sieve": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "one_digit_square": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "one_digit_unbounded": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "block_candidate_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "block_candidate_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "upstream": {
+    "repository": "google-deepmind/formal-conjectures",
+    "commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "drafts": {
+      "Arxiv_2203_05451.lean": {
+        "typechecked": true,
+        "sha256": "1e48ba8102232a5e8070b97b119c1ea6e630487ea073697647ce95514e86839b",
+        "statement_placeholders": 1
+      },
+      "OEIS_133509.lean": {
+        "typechecked": true,
+        "sha256": "92ecf6726f875ac770869cf94cbeaeb5c9cb28d666fea63e399e8e84a3baf786",
+        "statement_placeholders": 1
+      }
+    }
+  }
+}

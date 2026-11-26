@@ -1,0 +1,53 @@
+name: Verify Lean 4 Proofs and Certificates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate formalization.yaml without YAML aliases
+        run: |
+          pip install pyyaml
+          python3 -c '
+          import pathlib, yaml
+          class NoAliasLoader(yaml.SafeLoader):
+              def compose_node(self, parent, index):
+                  if self.check_event(yaml.events.AliasEvent):
+                      raise ValueError("YAML aliases are disallowed by Palomar validator")
+                  return super().compose_node(parent, index)
+          data = yaml.load(pathlib.Path("formalization.yaml").read_text(encoding="utf-8"), Loader=NoAliasLoader)
+          assert data["version"] == "v0.4" and data["status"]["sorry_count"] == 0
+          print("formalization.yaml validated cleanly (no aliases).")
+          '
+
+      - name: Verify exact integer certificates and finite tables
+        run: |
+          python3 scripts/verify_blocks.py
+          python3 scripts/search_hls_seeds.py --verify-only
+
+      - name: Install Elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Mathlib and upstream Formal Conjectures dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/digit-sum-lean-build
+          key: lean-cache-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-v1
+
+      - name: Run clean Lean 4 build, kernel replay, axiom check, and upstream draft check
+        run: python3 scripts/audit_formalization.py

@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: Digit sums of powers
+  description: Separated squares of prescribed digit weight, ternary threshold reductions, and shifted Dudeney equations.
+  authors:
+    - Chang'ao Liu (in collaboration with Gemini 4 Carbon and GPT 6.2 Astra)
+  license: Apache-2.0
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11A63", "11D85"]
+sources:
+  - title: "Digit Sums of Powers: Separated Squares, Ternary Weight Thresholds, and Shifted Dudeney Equations"
+    id: paper/main.pdf
+    type: original-proof
+    relationship: formalizes
+    location: Theorems A1–A3 and B1–B2
+    author_endorsement: n/a
+  - title: The sum of digits of n and n squared
+    authors: [Kevin G. Hare, Shanta Laishram, Thomas Stoll]
+    id: https://arxiv.org/abs/1001.4170
+    type: article
+    relationship: adapts
+    location: Proposition 2.1 and Theorem 1.5
+    note: The elementary block-splitting formula is proved from scratch in Lean 4; the ternary corollary for weights k >= 188 cites Theorem 1.5 in the accompanying paper.
+    author_endorsement: not-contacted
+  - title: On Hardy's Apology Numbers
+    authors: [Henk Koppelaar, Peyman Nasehpour]
+    id: https://arxiv.org/abs/2008.08187
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+status:
+  scope: All 15 Challenge declarations covering Theorems A1–A3 and B1–B2, including finite candidate-box bounds and cardinality.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [Classical.choice, Quot.sound, propext]
+  main_results:
+    - declaration: hls_splice
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: hls_uniform_family
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: hls_uniform_infinite
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: ternary_infinite
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: ternary_weight_one
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: ternary_weight_two
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: ternary_weight_three
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: dudeney_families
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: block_classification
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: block_values
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: mod_three_sieve
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: one_digit_square
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: one_digit_unbounded
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: block_candidate_count
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+    - declaration: block_candidate_bounds
+      file: lean/Solution.lean
+      sorry_count: 0
+      axioms: [Classical.choice, Quot.sound, propext]
+      comparator_config: lean/comparator.json
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini 4 Carbon", "GPT 6.2 Astra"]
+      framework: Google Antigravity and OpenAI Codex
+      tool_setup: Lean 4.33.1, cached Mathlib, kernel arithmetic, Python integer certificates, TeX Live 2025
+      prompting_notes: Completed by Chang'ao Liu in collaboration with Gemini 4 Carbon (problem synthesis, theorem formulation, audit, and exposition) and GPT 6.2 Astra (seed search, Lean 4 formalization, and verification scripts).
+review:
+  status: self-assessed
+  notes: Independent Challenge/Solution signature comparison, leanchecker kernel replay across all 9 proof modules, 7-token static scan, and Python certificate cross-checks.
+fidelity:
+  divergences: The variable-base square family realizes weight 24(q-1) for every base q >= 5. The closed ternary interval covers 24 <= k <= 187 plus k in {17, 21, 22}. Proposition 4.2 (higher-degree polynomials d >= 2) and Section 6 (decimal census up to k = 500) are presented with self-contained proofs and exact integer scripts outside Challenge.lean.

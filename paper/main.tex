@@ -1,0 +1,401 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,array,booktabs}
+\usepackage[margin=1.0in,top=0.90in,bottom=0.89in]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{14374B}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink]{hyperref}
+
+\hypersetup{
+  pdftitle={Digit Sums of Powers: Separated Squares, Ternary Weight Thresholds, and Shifted Dudeney Equations},
+  pdfauthor={Chang'ao Liu}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small Digit Sums of Powers}
+\fancyhead[R]{\small November 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\raggedbottom
+\linespread{1.02}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\setlist[itemize]{noitemsep,topsep=3pt,leftmargin=1.8em}
+
+\newtheorem{innerthm}{Theorem}
+\newenvironment{namedthm}[1]{\renewcommand\theinnerthm{#1}\innerthm}{\endinnerthm}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\decl}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+{\LARGE\bfseries Digit Sums of Powers: Separated Squares,\\[2pt]
+Ternary Weight Thresholds, and Shifted Dudeney Equations\par}
+\vspace{8pt}
+{\normalsize Chang'ao Liu\begingroup\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnote[1]{Completed in collaboration with Gemini~4 Carbon and GPT~6.2 Astra.}\endgroup \quad$\cdot$\quad 26 November 2026\par}
+\end{center}
+\setcounter{footnote}{0}
+
+\vspace{4pt}
+\begin{abstract}\noindent
+Let $s_b(n)$ denote the sum of the base-$b$ digits of a nonnegative integer $n$.
+We study two Diophantine problems governed by base-$b$ block separation and carry propagation:
+(i) determining when infinitely many base-$q$ integers indivisible by $q$ share the same digit sum as their squares, and
+(ii) classifying solutions to the shifted power digit-sum equation $s_b(n^k) = n + c$.
+In base three, Hare, Laishram, and Stoll (2011) proved that $\cF_3(k) = \{n \in \N : 3 \nmid n,\; s_3(n) = s_3(n^2) = k\}$ is infinite for every $k \ge 188$.
+Using 167 explicit two-block seeds verified by kernel arithmetic in Lean~4, we prove that $\cF_3(k)$ is infinite for $k \in \{17, 21, 22\}$ and every $24 \le k \le 187$, lowering the uniform ternary threshold from $188$ to $24$.
+At the opposite extreme, we determine $\cF_3(1) = \{1\}$ and $\cF_3(2) = \{2\}$, and prove that $s_3(n) = s_3(n^2) = 3$ has no positive integer solutions whatsoever.
+For every base $q \ge 5$, we construct an explicit infinite family in $\cF_q(24(q - 1))$.
+Turning to $s_b(n^k) = n + c$, we construct infinite carry-free radix families for $c = k$ and $c = 0$, prove that separated binomials $(a b^r + c_0)^k$ of block width $r \ge 2$ reduce to $69$ candidate parameter triples with only two exceptions satisfying $s_b(n^k) \ge n$---namely $s_2(5^3) = 6$ and $s_6(37^7) = 38$, both with shift $c = 1$---and extend strict exclusion to all separated polynomials of degree $d \ge 2$.
+Finally, we establish a universal mod-$3$ obstruction and characterize single-digit quadratic solutions with carries, proving $\limsup_{b \to \infty} \#\{n \ge 1 : s_b(n^2) = n + 2\} = \infty$, alongside a certified decimal census of $s_{10}(n^k) = n + k$ up to $k = 500$.
+All fifteen core theorem statements are formalized in Lean~4 from standard axioms without \texttt{sorry} or \texttt{native\_decide}.
+\end{abstract}
+
+\section{Introduction and Summary of Results}
+
+For an integer base $b \ge 2$, write $s_b(n)$ for the sum of the base-$b$ digits of $n \in \N$, with $s_b(0) = 0$.
+Multiplying $n$ by $b^r$ shifts its digits without altering $s_b(n)$, whereas adding or multiplying blocks whose supports overlap triggers carries, each carry reducing the digit sum by $b - 1$.
+This tension between shift invariance and carry loss underlies two classical questions on the digit sums of integer powers:
+\[
+  \cF_q(k) = \{n \in \N : q \nmid n,\; s_q(n) = s_q(n^2) = k\},
+  \qquad
+  D_b(k, c) = \{n \ge 1 : s_b(n^k) = n + c\},
+\]
+where $q, b \ge 2$, $k \ge 1$, and $c \in \N$. We write $N_b(k) = \# D_b(k, k)$ for the root count along the diagonal shift $c = k$.
+In $\cF_q(k)$, excluding multiples of $q$ removes the trivial infinite orbits $\{n q^t : t \ge 0\}$.
+
+Following Melfi's study of simultaneous binary weights, Hare, Laishram, and Stoll~\cite[Theorem~1.5]{HLS} proved that for every base $q \ge 3$ and every weight $k \ge 94(q - 1)$, the set $\cF_q(k)$ is infinite if and only if $(q - 1) \mid k(k - 1)$, a congruence forced by $s_q(x) \equiv x \pmod{q - 1}$.
+In base $q = 2$, Hare, Laishram, and Stoll settled all weights except $\{9, 10, 11, 14, 15\}$, and Aloui, Jamet, Kaneko, Kopecki, Popoli, and Stoll~\cite{AJK} subsequently proved finiteness for $k \in \{9, 10, 11\}$, leaving only $k \in \{14, 15\}$ open.
+By contrast, for $q \ge 3$ the range $1 \le k < 94(q - 1)$ remained largely open.
+In base $q = 3$, the congruence $2 \mid k(k - 1)$ holds for \emph{every} integer $k \ge 1$, yet \cite[Theorem~1.5]{HLS} guarantees infinitude only for $k \ge 188$.
+
+Our first group of results (\textbf{Theorems~A1--A3}) addresses $\cF_q(k)$ below the $94(q - 1)$ barrier.
+In \textbf{Theorem~A1} we formalize the two-block splicing criterion for $u q^r + v$ and show that a single symbolic borrow seed $u_q = q^{13} - (q - 1) q^7 - 1$ yields an infinite family in $\cF_q(24(q - 1))$ for every base $q \ge 5$, four times below $94(q - 1)$.
+In \textbf{Theorem~A2} we supply 167 explicit two-block ternary certificates covering $k \in \{17, 21, 22\}$ and every integer $24 \le k \le 187$; combined with \cite[Theorem~1.5]{HLS}, this lowers the sufficient ternary threshold from $188$ to $24$ (\textbf{Corollary~\ref{cor:ternary24}}).
+In \textbf{Theorem~A3} we establish sharp small-weight obstructions in base three, proving $\cF_3(1) = \{1\}$, $\cF_3(2) = \{2\}$, and showing that $s_3(n) = s_3(n^2) = 3$ has \emph{no} positive integer solutions even when multiples of $3$ are permitted.
+
+Our second group of results (\textbf{Theorems~B1--B2} and \textbf{Proposition~\ref{prop:highdeg}}) investigates the shifted power digit-sum equation $s_b(n^k) = n + c$.
+When $c = 0$, $D_b(k, 0)$ consists of generalized Dudeney numbers (studied as $F$-Dudeney numbers by Koppelaar and Nasehpour~\cite{KN} and tabulated for $b = 10$ in OEIS \texttt{A046471} and \texttt{A133509}~\cite{OEIS}).
+The diagonal equation $s_{10}(n^k) = n + k$ ($c = k$), enumerated in OEIS \texttt{A399791} and \texttt{A353159}, behaves very differently depending on whether the base $b$ varies with $k$ or is held fixed.
+When $b$ is allowed to vary, \textbf{Theorem~B1(i)} produces explicit carry-free infinite families for both $c = k$ and $c = 0$ at every exponent $k \ge 2$.
+Conversely, when $(a b^r + c_0)^k$ has non-overlapping coefficients in blocks of width $r \ge 2$, \textbf{Theorem~B1(ii)} reduces the entire infinite parameter space to $69$ triples $(b, r, k)$ and proves that $s_b(n^k) \ge n$ occurs \emph{only} for $5^3$ in base $2$ and $37^7$ in base $6$ (both giving shift $c = 1$); \textbf{Proposition~\ref{prop:highdeg}} extends strict inequality $s_b(P(b^r)^k) < P(b^r)$ to all separated polynomials of degree $d \ge 2$.
+Allowing a single carry in one-digit squares, \textbf{Theorem~B2} proves a universal mod-$3$ obstruction alongside an exact congruence criterion for $1 \le n < b$, implying $\limsup_{b \to \infty} N_b(2) = \infty$.
+Section~\ref{sec:decimal} complements these theorems with a certified census of $N_{10}(k)$ for $1 \le k \le 500$ and explains why proving $\limsup_{k \to \infty} N_{10}(k) > 0$ at fixed base $10$ lies beyond current carry-truncation methods~\cite{DMR}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Correspondence between mathematical results and exported Lean~4 theorems in \file{lean/Challenge.lean}.}
+\label{tab:lean-map}
+\vspace{3pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{6.8cm}@{}}
+\toprule
+Paper statement & \file{Challenge.lean} identifier(s) & Formalized content \\
+\midrule
+Theorem A1 & \decl{hls_splice}, \decl{hls_uniform_family}, \decl{hls_uniform_infinite} & Two-block splicing and infinite family in $\cF_q(24(q-1))$ for all $q \ge 5$ \\
+Theorem A2 & \decl{ternary_infinite} & Infinitude of $\cF_3(k)$ for $k \in \{17,21,22\} \cup [24,187]$ \\
+Theorem A3 & \decl{ternary_weight_one}, \decl{ternary_weight_two}, \decl{ternary_weight_three} & $\cF_3(1)=\{1\}$, $\cF_3(2)=\{2\}$, and emptiness of $\{n \ge 1 : s_3(n)=s_3(n^2)=3\}$ \\
+Theorem B1(i) & \decl{dudeney_families} & Infinite carry-free radix families for $s_b(n^k)=n+k$ and $s_{b'}((n')^k)=n'$ \\
+Theorem B1(ii) & \decl{block_candidate_bounds}, \decl{block_candidate_count}, \decl{block_classification}, \decl{block_values} & $69$-triple reduction ($b \le 22, r \le 5$) and exact exceptions $(2,2,3,1,1)$ and $(6,2,7,1,1)$ \\
+Theorem B2(i) & \decl{mod_three_sieve} & Emptiness of $D_b(k,c)$ when $3 \mid (b-1)$ and $c \equiv 1 \pmod 3$ \\
+Theorem B2(ii) & \decl{one_digit_square}, \decl{one_digit_unbounded} & Single-digit quadratic carry characterization and unboundedness of $N_b(2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lean-map} maps our main theorems to the fifteen declarations in \file{lean/Challenge.lean}, all stated directly in Mathlib primitives with no auxiliary definitions. Corollary~\ref{cor:ternary24} (which invokes \cite[Theorem~1.5]{HLS} for $k \ge 188$), Proposition~\ref{prop:highdeg} ($d \ge 2$ separated polynomials), and Section~\ref{sec:decimal} ($k \le 500$ decimal census) are proved in the text and accompanied by standalone integer verification scripts.
+
+\section{Separated Squares and a Uniform Family for Base \texorpdfstring{$q \ge 5$}{q >= 5}}
+
+Our constructions of infinite families in $\cF_q(k)$ rest on the elementary digit-splitting identity~\cite[Proposition~2.1]{HLS}: whenever $q \ge 2$, $0 \le x < q^r$, and $y \ge 0$, partitioning the base-$q$ expansion at index $r$ yields
+\begin{equation}
+  s_q(x + q^r y) = s_q(x) + s_q(y).
+  \label{eq:split}
+\end{equation}
+
+\begin{namedthm}{A1}
+Let $q \ge 2$. Suppose $u, v \ge 1$ satisfy $q \nmid v$ and
+\[
+  s_q(u) + s_q(v) = s_q(u^2) + s_q(2uv) + s_q(v^2) = k.
+\]
+Then for every integer $r \ge 1$ with $q^r > \max(v^2, 2uv)$, the integer $n_r = u q^r + v$ belongs to $\cF_q(k)$.
+In particular, for every base $q \ge 5$, setting $u_q = q^{13} - (q - 1) q^7 - 1$ gives $u_q(q^s + 1) \in \cF_q(24(q - 1))$ for all $s \ge 27$, so $\cF_q(24(q - 1))$ is infinite.
+\end{namedthm}
+
+\begin{proof}
+Since $v \ge 1$, we have $v \le v^2 < q^r$, so \eqref{eq:split} gives $s_q(n_r) = s_q(u) + s_q(v) = k$.
+Expanding $n_r^2 = u^2 q^{2r} + (2uv) q^r + v^2$ and noting that $0 \le v^2 < q^r$ and $0 \le 2uv < q^r$, two applications of \eqref{eq:split} yield
+\[
+  s_q(n_r^2) = s_q(v^2 + q^r(2uv + q^r u^2)) = s_q(v^2) + s_q(2uv) + s_q(u^2) = k.
+\]
+Because $n_r \equiv v \not\equiv 0 \pmod q$ and $n_r$ increases strictly with $r$ (as $u \ge 1$), varying $r$ produces infinitely many elements of $\cF_q(k)$.
+
+Now let $q \ge 5$ and $u_q = q^{13} - (q - 1) q^7 - 1 = (q^{13} - q^8) + (q^7 - 1)$.
+In base $q$, $u_q$ consists of five leading digits $q - 1$ (positions $8$ to $12$), a zero at position $7$, and seven trailing digits $q - 1$ (positions $0$ to $6$).
+Hence $u_q \equiv q - 1 \not\equiv 0 \pmod q$ and $s_q(u_q) = 12(q - 1)$.
+Writing $u_q = q^{13} - q^8 + q^7 - 1$, direct polynomial expansion and regrouping into nonnegative base-$q$ digits gives:
+\begin{align*}
+  u_q^2 &= q^{26} - 2q^{21} + 2q^{20} + q^{16} - 2q^{15} - q^{14} + 2q^8 - 2q^7 + 1 \\
+        &= \sum_{j=22}^{25}(q-1)q^j + (q-2)q^{21} + 2q^{20} + (q-2)q^{15} + (q-2)q^{13} + q^8 + (q-2)q^7 + 1, \\
+  2u_q^2 &= q^{26} + \sum_{j=22}^{25}(q-1)q^j + (q-4)q^{21} + 4q^{20} + q^{16} \\
+         &\quad + (q-4)q^{15} + q^{14} + (q-4)q^{13} + 3q^8 + (q-4)q^7 + 2.
+\end{align*}
+For every $q \ge 5$, each coefficient $\{1, 2, 3, 4, q - 4, q - 2, q - 1\}$ lies in $[0, q - 1]$, so both expressions are the canonical base-$q$ expansions of $u_q^2$ and $2u_q^2$.
+Summing the coefficients directly gives
+\begin{align*}
+  s_q(u_q^2) &= 4(q - 1) + 4(q - 2) + 2 + 1 + 1 = 8(q - 1), \\
+  s_q(2u_q^2) &= 1 + 4(q - 1) + 4(q - 4) + 4 + 1 + 1 + 3 + 2 = 8(q - 1).
+\end{align*}
+Choosing $v = u_q$, we obtain $s_q(u_q) + s_q(u_q) = 24(q - 1) = s_q(u_q^2) + s_q(2u_q^2) + s_q(u_q^2)$.
+Finally, since $u_q < q^{13}$, we have $\max(u_q^2, 2u_q^2) = 2u_q^2 < 2 q^{26} < q^{27} \le q^s$ for all $s \ge 27$, so the first assertion applies to $u_q(q^s + 1)$.
+\end{proof}
+
+At $q = 10$, Theorem~A1 recovers the decimal seed $u_{10} = 9\,999\,909\,999\,999$, where $s_{10}(u_{10}) = 108$ and $s_{10}(u_{10}^2) = s_{10}(2u_{10}^2) = 72$, realizing weight $216$ (compared with $94 \times 9 = 846$ in \cite[Theorem~1.5]{HLS}). Note that Theorem~A1 realizes the single weight $24(q - 1)$ per base $q \ge 5$; extending uniform coverage to all admissible weights in $[24(q - 1), 94(q - 1))$ remains an open problem.
+
+\section{The Ternary Interval \texorpdfstring{$[24, 187]$}{[24, 187]} and Small-Weight Obstructions}
+
+In base $q = 3$, Theorem~A1 fails for $u_3$ because the digit $q - 4$ becomes negative. Nevertheless, asymmetric two-block splicing $u \cdot 3^r + v$ turns out to be remarkably effective. Define the \emph{squaring deficit} $\delta_3(x) = s_3(x) - s_3(x^2)$. Then the weight-matching condition in Theorem~A1 takes the symmetric form
+\begin{equation}
+  \delta_3(u) + \delta_3(v) = s_3(2uv), \qquad s_3(u) + s_3(v) = k.
+  \label{eq:deficit}
+\end{equation}
+Because $s_3(2uv) \ge 1$ for $u, v \ge 1$, at least one of $u$ or $v$ must have strictly positive deficit $\delta_3(x) > 0$, meaning that squaring $x$ must induce enough base-$3$ carries to outweigh the growth in digit length. Integers rich in the digit $2$---specifically sparse borrow patterns of the form $h \cdot 3^L - d \cdot 3^j - e$ with $h, d, e \in \{1, 2\}$ and $1 \le j < L \le 96$---produce a wide spectrum of positive deficits while keeping $s_3(2uv)$ moderate.
+
+\begin{namedthm}{A2}
+The set $\cF_3(k)$ is infinite for $k \in \{17, 21, 22\}$ and for every integer $24 \le k \le 187$.
+\end{namedthm}
+
+\begin{proof}
+For each of the $167$ weights $k \in \{17, 21, 22\} \cup [24, 187]$, the certificate table stored in \texttt{outputs/\allowbreak hls\_q3\_seeds.json} (and embedded verbatim in \texttt{DigitSumPowers/\allowbreak TernarySeeds.lean}) supplies positive integers $(u_k, v_k)$ with $3 \nmid v_k$ satisfying \eqref{eq:deficit}. Table~\ref{tab:seeds} lists the eight smallest certified weights; at the upper endpoint $k = 187$, the recorded pair satisfies $s_3(u_{187}) + s_3(v_{187}) = 93 + 94 = 187 = 49 + 70 + 68$. In Lean~4, a verified $256$-digit base-$3$ division evaluator checks $3 \nmid v_k$, confirms that $u_k, v_k, u_k^2, 2u_k v_k, v_k^2 < 3^{256}$, proves agreement with Mathlib's \texttt{(Nat.digits 3 \_).sum}, and applies Theorem~A1 to deduce that $\cF_3(k)$ is infinite.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Selected two-block ternary certificates $(u_k, v_k)$ from \file{outputs/hls_q3_seeds.json}.}
+\label{tab:seeds}
+\vspace{3pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $u_k$ & $v_k$ & $s_3(u_k)$ & $s_3(v_k)$ & $s_3(u_k^2)$ & $s_3(2u_k v_k)$ & $s_3(v_k^2)$ \\
+\midrule
+17 & 3788 & 421 & 10 & 7 & 4 & 8 & 5 \\
+21 & 1403 & 3788 & 11 & 10 & 7 & 10 & 4 \\
+22 & 148 & 52082 & 6 & 16 & 6 & 8 & 8 \\
+24 & 3788 & 18940 & 10 & 14 & 4 & 8 & 12 \\
+25 & 3788 & 108215 & 10 & 15 & 4 & 12 & 9 \\
+26 & 17468 & 3788 & 16 & 10 & 14 & 8 & 4 \\
+27 & 3788 & 306899 & 10 & 17 & 4 & 12 & 11 \\
+28 & 22841 & 6317 & 13 & 15 & 9 & 8 & 11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{cor}\label{cor:ternary24}
+For every integer $k \ge 24$, there exist infinitely many positive integers $n$ with $3 \nmid n$ and $s_3(n) = s_3(n^2) = k$.
+\end{cor}
+
+\begin{proof}
+Combine Theorem~A2 for $24 \le k \le 187$ with \cite[Theorem~1.5]{HLS} for $k \ge 94(3 - 1) = 188$.
+\end{proof}
+
+Notably, the single integer $3788 = (12012022)_3$ achieves $s_3(3788) = 10$ and $s_3(3788^2) = 4$ ($\delta_3 = 6$), serving as half of the seed pair for $k = 17, 21, 24, 25, 26, 27$. For weights $k \le 16$ and $k \in \{18, 19, 20, 23\}$, short ternary strings cannot accumulate enough carries to balance $s_3(2uv)$ in a two-block decomposition (and a pruned three-block probe over $810{,}134$ triples found no additional hits). At the smallest weights $k \in \{1, 2, 3\}$, finiteness---and at $k = 3$, complete impossibility---can be proved unconditionally.
+
+\begin{namedthm}{A3}
+We have $\cF_3(1) = \{1\}$ and $\cF_3(2) = \{2\}$. Moreover, no integer $n \ge 1$ (including multiples of $3$) satisfies $s_3(n) = s_3(n^2) = 3$.
+\end{namedthm}
+
+\begin{proof}
+Since $s_3(3m) = s_3(m)$ and $s_3((3m)^2) = s_3(m^2)$, any solution to $s_3(n) = s_3(n^2) = 3$ would yield a normalized solution with $3 \nmid n$. Thus in all three cases we may assume $3 \nmid n$.
+\begin{itemize}
+  \item If $s_3(n) = 1$ and $3 \nmid n$, all digits above the units place vanish and the units digit is $1$, so $n = 1$.
+  \item If $s_3(n) = 2$ and $3 \nmid n$, either $n = 2$ (where $s_3(4) = s_3((11)_3) = 2$) or $n = 3^a + 1$ with $a \ge 1$. In the latter case $n^2 = 3^{2a} + 2 \cdot 3^a + 1$ has distinct exponents $2a > a > 0$, giving $s_3(n^2) = 4 \ne 2$.
+  \item If $s_3(n) = 3$ and $3 \nmid n$, there are three possible digit configurations:
+  \begin{enumerate}[label=(\alph*),noitemsep,topsep=2pt]
+    \item $n = 2 \cdot 3^a + 1$ ($a \ge 1$): then $n^2 = 3^{2a+1} + 3^{2a} + 3^{a+1} + 3^a + 1$. For $a \ge 2$ all five exponents are distinct and $s_3(n^2) = 5$; for $a = 1$, $7^2 = 49 = (1211)_3$ also has $s_3(49) = 5$.
+    \item $n = 3^a + 2$ ($a \ge 1$): then $n^2 = 3^{2a} + 3^{a+1} + 3^a + 3 + 1$, giving $s_3(n^2) = 5$ for $a \ge 2$ and $s_3(5^2) = s_3((221)_3) = 5$ for $a = 1$.
+    \item $n = 3^b + 3^a + 1$ ($b > a \ge 1$): expanding gives $n^2 = 3^{2b} + 2 \cdot 3^{a+b} + 3^{2a} + 2 \cdot 3^b + 2 \cdot 3^a + 1$. Note $2b > a + b > \max(2a, b)$ and $\min(2a, b) > a > 0$. If $b \ne 2a$, all six powers of $3$ are distinct and $s_3(n^2) = 1 + 2 + 1 + 2 + 2 + 1 = 9$. If $b = 2a$, then $3^{2a} + 2 \cdot 3^b = 3^{2a + 1}$; for $a \ge 2$ we have $4a > 3a > 2a + 1 > a > 0$ so $s_3(n^2) = 7$, while for $a = 1$ we have $13^2 = 169 = (20021)_3$ with $s_3(169) = 5$.
+  \end{enumerate}
+\end{itemize}
+In every subcase $s_3(n^2) \in \{5, 7, 9\}$, so $s_3(n^2) = 3$ never occurs.
+\end{proof}
+
+\section{Shifted Dudeney Families and Separated Polynomial Blocks}
+
+We now turn to $s_b(n^k) = n + c$. When the base $b$ may be chosen as a function of $k$ and a scale parameter $s$, two-digit numbers $n = b + (s - 1)$ produce completely carry-free infinite families for both the diagonal equation $c = k$ and the classical Dudeney equation $c = 0$.
+
+\begin{namedthm}{B1}
+\begin{enumerate}[label=(\roman*),noitemsep,topsep=2pt]
+  \item Let $s, k \ge 2$ with $\max(s, k) \ge 3$. Put $b = s^k - s - k + 1$, $n = s^k - k$, $b' = s^k - s + 1$, and $n' = s^k$. Then $b \ge 4$, $s_b(n^k) = n + k$, and $s_{b'}((n')^k) = n'$.
+  \item Let $b, r, k \ge 2$, $a, c_0 \ge 1$, $B = b^r$, and $n = a B + c_0$. Assume every coefficient of $(a X + c_0)^k$ is strictly less than $B$. Then $s_b(n^k) \ge n$ holds if and only if
+  \[
+    (b, r, k, a, c_0) \in \{(2, 2, 3, 1, 1),\; (6, 2, 7, 1, 1)\},
+  \]
+  corresponding to $s_2(5^3) = 6 = 5 + 1$ and $s_6(37^7) = 38 = 37 + 1$.
+\end{enumerate}
+\end{namedthm}
+
+\begin{proof}
+\emph{Part (i).} Put $d = s - 1 \ge 1$ and write $(X + d)^k = \sum_{j=0}^k c_j X^j$. We prove by induction on $k$ that $\max_j c_j \le s^k - s - k$ whenever $\max(s, k) \ge 3$.
+For $k = 2$ and $s \ge 3$, the coefficients $(d^2, 2d, 1)$ are each at most $s^2 - s - 2$: indeed $(s^2 - s - 2) - (s - 1)^2 = s - 3 \ge 0$ and $(s^2 - s - 2) - 2(s - 1) = s(s - 3) \ge 0$.
+For $s = 2$ and $k = 3$, $\max(1, 3, 3, 1) = 3 = 2^3 - 2 - 3$.
+If the bound holds at $(s, k)$, multiplying $(X + d)^k$ by $(X + d)$ gives $c'_j = c_{j-1} + d c_j \le (1 + d)(s^k - s - k) = s^{k+1} - s(s + k)$.
+Since $(s - 1)(s + k) \ge s + k > 1$, we have $s(s + k) \ge s + k + 1$, so $c'_j \le s^{k+1} - s - (k + 1)$, completing the induction.
+At the same base cases $s^k - s - k + 1 \ge 4$, and multiplying $s^k \ge s + k + 3$ by $s \ge 2$ preserves $b \ge 4$.
+Because $0 \le c_j \le b - 1 < b < b'$, every $c_j$ is a single digit in both base $b$ and base $b'$.
+Recognizing $n = b + d$ and $n' = b' + d$, we obtain
+\[
+  s_b(n^k) = \sum_{j=0}^k c_j = (1 + d)^k = s^k = n + k, \qquad
+  s_{b'}((n')^k) = \sum_{j=0}^k c_j = s^k = n'.
+\]
+
+\emph{Part (ii).} Write $(a X + c_0)^k = \sum_{j=0}^k \tilde{c}_j X^j$ with $0 \le \tilde{c}_j < B = b^r$.
+Since $n^k = \sum_{j=0}^k \tilde{c}_j (b^r)^j$ splits into $k + 1$ non-overlapping $r$-digit base-$b$ blocks, we have $s_b(n^k) = \sum_{j=0}^k s_b(\tilde{c}_j) \le r(b - 1)(k + 1)$.
+Meanwhile $n = a B + c_0 \ge B + 1$ and $\tilde{c}_{\lfloor k/2 \rfloor} \ge \binom{k}{\lfloor k/2 \rfloor}$, so $s_b(n^k) \ge n$ forces
+\begin{equation}
+  \binom{k}{\lfloor k/2 \rfloor} < b^r \qquad \text{and} \qquad b^r + 1 \le r(b - 1)(k + 1).
+  \label{eq:box}
+\end{equation}
+We first show $r^2(b - 1)^2 \le 4 b^r$ for all $b, r \ge 2$. At $r = 2$, $4(b - 1)^2 < 4b^2$; at $r = 3$, $9(2 - 1)^2 < 32$ and $9(b - 1)^2 < 9b^2 \le 4b^3$ for $b \ge 3$; and for $r \ge 3$, $(r + 1)^2 / r^2 \le 16/9 < 2 \le b$.
+Squaring $B < r(b - 1)(k + 1)$ yields $B^2 < 4 B (k + 1)^2$, so $B < 4(k + 1)^2$.
+Summing all binomial coefficients then gives
+\[
+  2^k = \sum_{j=0}^k \binom{k}{j} \le (k + 1)\binom{k}{\lfloor k/2 \rfloor} < (k + 1) B < 4(k + 1)^3.
+\]
+At $k = 16$, $2^{16} = 65{,}536 > 19{,}652 = 4 \cdot 17^3$, and for $k \ge 16$ the left side doubles while $((k + 2)/(k + 1))^3 < 2$.
+Thus $k \le 15$, $B < 4 \cdot 16^2 = 1024$, $b \le 31$, and $r \le 9$.
+Exhaustively testing \eqref{eq:box} inside this finite box leaves exactly $69$ triples $(b, r, k)$ ($59$ with $r = 2$, $7$ with $r = 3$, $2$ with $r = 4$, and the unique $r = 5$ triple $(2, 5, 6)$), all satisfying $b \le 22$ and $r \le 5$.
+In each surviving triple, $a^k < B$ and $c_0^k < B$ bound $a, c_0 \le 31$; checking every $(a, c_0)$ leaves only $(2, 2, 3, 1, 1)$ and $(6, 2, 7, 1, 1)$.
+\end{proof}
+
+\begin{remark}
+Theorem~B1(i) explains two near-misses in base $b = 10$: $(s, k) = (4, 2)$ and $(2, 4)$ both assign the threshold base $b = 11$ ($14^2 = (169)_{11}$ with $s_{11} = 16 = 14 + 2$, and $12^4 = (14641)_{11}$ with $s_{11} = 16 = 12 + 4$). Lowering the base by $1$ to $b = 10$ keeps $(X + 3)^2$ and $(X + 1)^4$ carry-free, so $s_{10}(13^2) = s_{10}(11^4) = 16$, overshooting $n + k = 15$ by $1$ while leaving no non-overlapping solution in base $10$.
+\end{remark}
+
+\begin{prop}[Higher-degree separated polynomials]\label{prop:highdeg}
+Let $b \ge 2$, $r \ge 1$, $k \ge 2$, $B = b^r$, and let $P(X) \in \N[X]$ have degree $d \ge 2$. If every coefficient of $P(X)^k$ is strictly less than $B$, then $s_b(P(B)^k) < P(B)$.
+\end{prop}
+
+\begin{proof}
+If $P(X) = a X^d$ is a monomial, then $a^k < B$ gives $s_b(P(B)^k) = s_b(a^k) \le a^k < B \le a B^d = P(B)$.
+Otherwise $P$ has at least two nonzero terms, so $P(X)^k$ coefficientwise dominates $(X^i + X^j)^k$ for some $0 \le i < j \le d$, forcing $\binom{k}{\lfloor k/2 \rfloor} < B$ and $P(B) \ge B^d + 1$.
+If $s_b(P(B)^k) \ge P(B)$, block separation yields $B^d + 1 \le r(b - 1)(dk + 1)$.
+Since $B \ge \binom{k}{\lfloor k/2 \rfloor} + 1 \ge 3$, the ratio $B^d / (dk + 1)$ increases strictly with $d \ge 1$: indeed $B^{d+1}/((d+1)k + 1) \ge 3 B^d / (2(dk + 1)) > B^d / (dk + 1)$.
+For $r \ge 2$, every triple passes \eqref{eq:box} at $d = 1$, and checking the $69$ triples of Theorem~B1(ii) shows that none satisfies $B^2 + 1 \le r(b - 1)(2k + 1)$.
+For $r = 1$ ($B = b$), $b^2 + 1 \le (b - 1)(2k + 1)$ implies $b < 2k + 1$, whence $2^k \le (k + 1)\binom{k}{\lfloor k/2 \rfloor} < (k + 1) b \le 2k(k + 1)$, which forces $k \le 6$ and $b \le 12$.
+Since $b \ge 3$ and $3^7 > 11(42 + 1)$, monotonicity in $d$ forces $d \le 6$.
+Enumerating all $(b, k, d)$ in this box satisfying $\binom{k}{\lfloor k/2 \rfloor} < b$ and $b^d + 1 \le (b - 1)(dk + 1)$ leaves just four triples, all with $d = 2$: $(b, k, d) \in \{(3, 2, 2), (4, 3, 2), (5, 3, 2), (7, 4, 2)\}$.
+Each coefficient $u$ of $P$ satisfies $u^k < b$, leaving only five polynomials $P(X) \in \{X^2 + 1, X^2 + X\}$ across those four $(b, k)$ pairs, with $(P(b), s_b(P(b)^k))$ equal to $(10, 4)$ at $(3, 2)$, $(17, 8)$ and $(20, 8)$ at $(4, 3)$, $(26, 8)$ at $(5, 3)$, and $(50, 16)$ at $(7, 4)$. Every candidate satisfies $s_b(P(b)^k) < P(b)$.
+\end{proof}
+
+\section{Modular Obstructions and Unbounded Single-Digit Multiplicity}
+
+Once carries are permitted, solvability of $s_b(n^k) = n + c$ is governed first by congruences modulo divisors of $b - 1$, and then by the distribution of quotient digits.
+
+\begin{namedthm}{B2}
+\begin{enumerate}[label=(\roman*),noitemsep,topsep=2pt]
+  \item If $b \ge 2$, $3 \mid (b - 1)$, and $c \equiv 1 \pmod 3$, then $s_b(n^k) \ne n + c$ for all integers $n, k \ge 1$.
+  \item For every base $b \ge 5$ and every single-digit integer $1 \le n < b$,
+  \[
+    s_b(n^2) = n + 2 \quad \Longleftrightarrow \quad 2 \le n \le b - 2 \;\;\text{and}\;\; (b - 1) \mid (n - 2)(n + 1).
+  \]
+  Consequently, for every $M \in \N$ there exists $b \ge 5$ with at least $M$ solutions $1 \le n < b$ to $s_b(n^2) = n + 2$, so $\limsup_{b \to \infty} N_b(2) = \infty$.
+\end{enumerate}
+\end{namedthm}
+
+\begin{proof}
+\emph{Part (i).} Since $b \equiv 1 \pmod 3$, we have $s_b(n^k) \equiv n^k \pmod 3$.
+For $n \equiv 0$ or $1 \pmod 3$, $n^k \equiv n \not\equiv n + 1 \equiv n + c \pmod 3$.
+For $n \equiv 2 \pmod 3$, $n^k \in \{1, 2\} \pmod 3$ whereas $n + c \equiv 0 \pmod 3$. Thus $s_b(n^k) = n + c$ is impossible.
+
+\emph{Part (ii).} If $s_b(n^2) = n + 2$, reducing modulo $b - 1$ gives $n^2 \equiv n + 2 \pmod{b - 1}$, or $(b - 1) \mid (n - 2)(n + 1)$.
+Moreover, $n = 1$ gives $s_b(1) = 1 \ne 3$, while $n = b - 1$ gives $(b - 1)^2 = (b - 2)b + 1$, whose digit sum is $b - 1 \ne b + 1$; hence $2 \le n \le b - 2$.
+
+Conversely, suppose $b \ge 5$, $2 \le n \le b - 2$, and $(b - 1) \mid (n - 2)(n + 1)$. Define the integer
+\[
+  q_1 = \frac{(n - 2)(n + 1)}{b - 1}.
+\]
+Because $2 \le n \le b - 2$, we have $0 \le n - 2$ and $n + 1 \le b - 1$, so $0 \le q_1 \le n - 2 < b$.
+Writing $r_0 = n^2 - q_1 b$, substituting $q_1(b - 1) = n^2 - n - 2$ gives the exact identity
+\[
+  r_0 = n^2 - q_1(b - 1) - q_1 = n + 2 - q_1.
+\]
+From $q_1 \le n - 2$ we get $r_0 \ge 4 > 0$. Furthermore, $r_0 \le n + 2 \le b$, with equality $r_0 = b$ requiring both $n = b - 2$ and $q_1 = 0$ (so $n = 2$), which contradicts $b \ge 5$.
+Thus $0 \le q_1 < b$ and $0 < r_0 < b$, meaning $n^2 = q_1 b + r_0$ is the base-$b$ expansion of $n^2$, and $s_b(n^2) = q_1 + (n + 2 - q_1) = n + 2$.
+
+To obtain arbitrarily many solutions, let $m = p_1 p_2 \cdots p_h$ be the product of $h$ distinct primes $p_i \ge 5$ and set $b = m + 1$.
+Since $2 \not\equiv -1 \pmod{p_i}$, the Chinese remainder theorem produces $2^h$ distinct solutions $n \in [0, m)$ to $(n - 2)(n + 1) \equiv 0 \pmod m$; none can be $0$ or $1$ because $p_i \nmid (-2)$, so all $2^h$ lie in $[2, b - 2]$.
+(In \decl{one_digit_unbounded}, we formalize an equivalent inductive step: adjoining a prime $p > m$ lifts each existing root $n < m$ via $y \equiv n \pmod m$, $y \equiv -1 \pmod p$ to $[p - 1, mp - 1]$ while creating the fresh root $y = 2$, strictly increasing the root count at each step.)
+\end{proof}
+
+More generally, factoring $b - 1 = 3^{\nu_3} M$ with $3 \nmid M$ shows that $(n - 2)(n + 1) \equiv 0 \pmod{b - 1}$ has $c_3(b) 2^{\omega(M)}$ solutions in $[2, b - 2]$ for every $b \ge 5$, where $c_3(b) = 1$ if $\nu_3 \in \{0, 1\}$, $3$ if $\nu_3 = 2$, and $6$ if $\nu_3 \ge 3$. For $b = 10$ ($\nu_3 = 2, M = 1$), this yields the three one-digit roots $n \in \{2, 5, 8\}$ alongside the two-digit roots $14$ and $17$ ($N_{10}(2) = 5$).
+
+\section{Fixed-Base Decimal Census, Analytic Barriers, and Verification}\label{sec:decimal}
+
+Fixing $b = 10$ reverses the quantifier of Theorem~B1(i): for a given $k \ge 2$, any $d$-digit root of $s_{10}(n^k) = n + k$ satisfies $10^{d-1} \le n \le k(9d - 1)$. Since $10^{d-1}/(9d - 1)$ increases strictly for $d \ge 1$, the first failed inequality certifies a finite search bound $U(k)$, within which $n$ must also satisfy $n^k - n \equiv k \pmod 9$ (restricting solvable exponents to $3 \mid k$ or $k \equiv 2 \pmod{18}$, upper density $7/18$). Enumerating $1 \le k \le 500$ in exact integer arithmetic tests $582{,}111$ pairs and finds $591$ solutions across $184$ exponents, matching OEIS \texttt{A399791} and \texttt{A353159}~\cite{OEIS}. The maximum multiplicity is $N_{10}(45) = N_{10}(309) = 8$, while $10$ of the $194$ mod-$9$ admissible exponents have $N_{10}(k) = 0$ (beginning $60, 128, 138, 164, 198, 216$).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Distribution of root counts $N_{10}(k) = \#\{n \ge 1 : s_{10}(n^k) = n + k\}$ across $1 \le k \le 500$.}
+\label{tab:decimal}
+\vspace{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Multiplicity $N_{10}(k)$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ \\
+\midrule
+Number of exponents $k \le 500$ & $316$ & $27$ & $44$ & $39$ & $35$ & $22$ & $12$ & $3$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Whether $\limsup_{k \to \infty} N_{10}(k) > 0$ holds unconditionally remains open, for a structural reason distinct from fixed-degree polynomial digit problems. Every root satisfies $n = O(k \log k)$, so its decimal length $\nu = d_{10}(n) = (1 + o(1)) \log_{10} k$ is logarithmic in the degree $k$ of $X^k$. Consequently, the carry-propagation truncation parameter $1 \le \rho \le \nu / k$ required by Drmota, Mauduit, and Rivat~\cite[\S3.1, Lemma~2]{DMR} is empty for all $k \ge 3$, while trailing-zero families $n = 2 \cdot 10^t$ require hitting $s_{10}(2^k) = k + 2 \cdot 10^t$, well beyond even the unproved asymptotic digit-equidistribution conjectures of Bonuccelli, Colucci, and de Faria~\cite[Conjectures~1 and~4]{BCF}.
+
+\paragraph{Verification architecture.}
+To rule out statement smuggling or non-standard axioms, the challenge specification \texttt{lean/\allowbreak Challenge.lean} imports only \texttt{Mathlib} and states all $15$ declarations in Table~\ref{tab:lean-map} with no auxiliary definitions (enforced via an empty \texttt{definition\_names} list in \texttt{lean/\allowbreak comparator.json}). The proof module \texttt{lean/\allowbreak Solution.lean} (pinned to \texttt{lean4:v4.33.1} and Mathlib \texttt{0df444a360}) compiles from scratch in ${\sim}22\text{ s}$ against cached Mathlib objects, passes \texttt{leanchecker} kernel replay across all nine proof modules, contains zero occurrences of \texttt{sorry}, \texttt{axiom}, or \texttt{native\_decide}, and depends solely on $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Companion Lean files in \texttt{ecosystem/} formalize Conjecture~1 of~\cite{AJK} ($k \in \{14, 15\}$) and the fixed-point characterizations for OEIS \texttt{A133509} and \texttt{A046000}.
+
+\paragraph{Acknowledgments and AI collaboration.}
+This work was completed by Chang'ao Liu in collaboration with \textbf{Gemini~4 Carbon} (problem synthesis, universal polynomial-block and radix-multiplicity formulations, verification audit, and exposition) and \textbf{GPT~6.2 Astra} (ternary borrow-seed search, Lean~4 formalization, and reproducible verification scripts). Source code and formal proofs are publicly available at \href{https://github.com/LiuChang-ao/digit-sum-powers-formal}{\texttt{github.com/\allowbreak LiuChang-ao/\allowbreak digit-sum-powers-formal}}.
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{HLS} K.~G.~Hare, S.~Laishram, and T.~Stoll,
+The sum of digits of $n$ and $n^2$, \emph{Int.\ J.\ Number Theory} \textbf{7} (2011), 1737--1752,
+\href{https://arxiv.org/abs/1001.4170}{arXiv:1001.4170}.
+
+\bibitem{AJK} K.~Aloui, D.~Jamet, H.~Kaneko, S.~Kopecki, P.~Popoli, and T.~Stoll,
+On the binary digits of $n$ and $n^2$, \emph{Theoret.\ Comput.\ Sci.} \textbf{939} (2023), 119--139,
+\href{https://arxiv.org/abs/2203.05451}{arXiv:2203.05451}.
+
+\bibitem{KN} H.~Koppelaar and P.~Nasehpour,
+On Hardy's apology numbers, preprint (2020),
+\href{https://arxiv.org/abs/2008.08187}{arXiv:2008.08187}.
+
+\bibitem{DMR} M.~Drmota, C.~Mauduit, and J.~Rivat,
+The sum of digits function of polynomial sequences, \emph{J.\ Lond.\ Math.\ Soc.\ (2)} \textbf{84} (2011), 81--102.
+
+\bibitem{BCF} G.~Bonuccelli, L.~Colucci, and E.~de~Faria,
+On the Erd\H{o}s--Sloane and shifted Sloane persistence problems,
+\emph{J.\ Integer Seq.} \textbf{23} (2020), \href{https://cs.uwaterloo.ca/journals/JIS/VOL23/Colucci/col4.pdf}{Article~20.10.7}.
+
+\bibitem{OEIS} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+published electronically at \url{https://oeis.org}, entries
+\href{https://oeis.org/A399791}{A399791}, \href{https://oeis.org/A353159}{A353159},
+\href{https://oeis.org/A046471}{A046471}, \href{https://oeis.org/A133509}{A133509}, and \href{https://oeis.org/A046000}{A046000}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

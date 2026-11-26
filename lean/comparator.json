@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "hls_splice",
+    "hls_uniform_family",
+    "hls_uniform_infinite",
+    "ternary_infinite",
+    "ternary_weight_one",
+    "ternary_weight_two",
+    "ternary_weight_three",
+    "dudeney_families",
+    "block_classification",
+    "block_values",
+    "mod_three_sieve",
+    "one_digit_square",
+    "one_digit_unbounded",
+    "block_candidate_count",
+    "block_candidate_bounds"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
